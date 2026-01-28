@@ -1,0 +1,83 @@
+# ==============================================================================
+# CYCLISTIC CASE STUDY: BIKE-SHARE ANALYSIS
+# Author: Ebenezer James
+# Date: January 2026
+# Purpose: Consolidate Q1 2019 and Q1 2020 data to analyze rider behavior.
+# ==============================================================================
+
+# 1. LOAD PACKAGES
+library(tidyverse)
+library(lubridate)
+
+# 2. LOAD DATA
+# Note: Ensure file paths match your specific folder structure
+q1_2019 <- read_csv("Cyclistic project/cjdkjfe/Divvy_Trips_2019_Q1 - Divvy_Trips_2019_Q1.csv")
+q1_2020 <- read_csv("Cyclistic project/cjdkjfe/Divvy_Trips_2020_Q1 - Divvy_Trips_2020_Q1.csv")
+
+# 3. STANDARDIZE COLUMNS
+# Rename 2019 columns to match 2020 format
+q1_2019 <- rename(q1_2019
+                   ,ride_id = trip_id
+                   ,rideable_type = bikeid 
+                   ,started_at = start_time  
+                   ,ended_at = end_time  
+                   ,start_station_name = from_station_name 
+                   ,start_station_id = from_station_id 
+                   ,end_station_name = to_station_name 
+                   ,end_station_id = to_station_id 
+                   ,member_casual = usertype)
+
+# Convert IDs to character so they join correctly
+q1_2019 <- mutate(q1_2019, ride_id = as.character(ride_id), rideable_type = as.character(rideable_type)) 
+q1_2020 <- mutate(q1_2020, ride_id = as.character(ride_id), rideable_type = as.character(rideable_type)) 
+
+# 4. MERGE DATA & CLEAN MEMORY
+all_trips <- bind_rows(q1_2019, q1_2020)
+rm(q1_2019, q1_2020) # Essential for Posit Cloud memory limits
+gc()
+
+# Remove unnecessary columns
+all_trips <- all_trips %>%  
+  select(-c(start_lat, start_lng, end_lat, end_lng, birthyear, gender, "tripduration"))
+
+# 5. DATA TRANSFORMATION
+# Recode labels to two categories
+all_trips <- all_trips %>% 
+  mutate(member_casual = recode(member_casual, "Subscriber" = "member", "Customer" = "casual"))
+
+# Add Date/Time columns
+all_trips$date <- as.Date(all_trips$started_at)
+all_trips$day_of_week <- format(as.Date(all_trips$date), "%A")
+
+# Calculate Ride Length (in seconds)
+all_trips$ride_length <- as.numeric(difftime(all_trips$ended_at, all_trips$started_at))
+
+# 6. FILTERING
+# Remove negative ride lengths and "HQ QR" station (Quality Control)
+all_trips_v2 <- all_trips[!(all_trips$start_station_name == "HQ QR" | all_trips$ride_length < 0),]
+rm(all_trips)
+gc()
+
+# 7. ANALYSIS
+# Set weekday order
+all_trips_v2$day_of_week <- ordered(all_trips_v2$day_of_week, 
+                                    levels=c("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"))
+
+# Create summary table
+counts <- aggregate(all_trips_v2$ride_length ~ all_trips_v2$member_casual + all_trips_v2$day_of_week, FUN = mean)
+
+# 8. EXPORT
+write.csv(counts, file = 'avg_ride_length_summary.csv')
+write_csv(all_trips_v2, "cyclistic_final_clean_data.csv")
+
+# 9. VISUALIZATION
+all_trips_v2 %>% 
+  mutate(weekday = wday(started_at, label = TRUE)) %>% 
+  group_by(member_casual, weekday) %>% 
+  summarise(number_of_rides = n()) %>% 
+  ggplot(aes(x = weekday, y = number_of_rides, fill = member_casual)) +
+  geom_col(position = "dodge") +
+  labs(title = "Total Rides: Members vs. Casual", subtitle = "Based on Q1 2019-2020 Data")
+  # 10. SAVE VISUALIZATION
+# This saves the most recent plot as a high-resolution file
+ggsave("cyclistic_ride_counts.png", width = 10, height = 6, dpi = 300)
