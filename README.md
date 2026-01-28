@@ -13,3 +13,13 @@ Due to the large file size (approx. 235MB), the raw datasets used for this analy
 
 ### 📂 Repository Contents
 - `/R script and visualization`: Contains the analysis scripts and final charts.
+
+### 💡 Key Findings
+- **Usage Patterns:** Annual members primarily use bikes for commuting (consistent peak times during morning and evening rush hours), while casual riders use bikes significantly more on weekends for leisure.
+- **Duration:** Casual riders tend to have much longer average trip durations compared to annual members.
+- **Seasonality:** Both groups show a peak in summer months, but casual rider usage drops more significantly in the winter.
+
+### 🚀 Strategic Recommendations
+1.  **Targeted Weekend Promotions:** Develop marketing campaigns focused on the leisure benefits of membership, specifically targeting users who ride on weekends.
+2.  **Seasonal Membership Plans:** Introduce a summer-only or "seasonal" membership tier to capture casual riders who are active during peak months but hesitant to commit to a full year.
+3.  **Digital Campaign:** Utilize the "Access Raw Data" insights to create digital ads near popular leisure start/end points identified in the Tableau visualization.
