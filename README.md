@@ -1,5 +1,3 @@
-# Cyclistic-Bike-Share-Analysis
-https://drive.google.com/drive/folders/1VWQCBzFmV6TpTEISfWMdzrqLqMBlB9PN?usp=drive_link
 # Cyclistic Bike-Share Analysis
 
 ### 📋 Project Overview
